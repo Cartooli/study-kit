@@ -1,0 +1,33 @@
+# owner-wip caller. The logic lives once in agent-kit (actions/owner-wip); this file only says
+# when to run it. It warns when this repo has more than `limit` owner steps waiting (open items
+# under "## Needed from the owner" in merged PRs of the last 60 days, plus held or gated open PRs),
+# and flags steps older than `expiry-days`. Warning only: it never fails, so never make it a
+# required check. Pinned to an agent-kit commit SHA.
+name: owner-wip
+
+on:
+  pull_request:
+    types: [opened, reopened, ready_for_review]
+  schedule:
+    - cron: '17 13 * * 1'   # Mondays, so the count shows even in a quiet week
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pull-requests: read
+
+concurrency:
+  group: owner-wip-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  owner-wip:
+    name: owner-wip
+    runs-on: ubuntu-slim
+    timeout-minutes: 3
+    continue-on-error: true
+    steps:
+      - uses: Cartooli/agent-kit/actions/owner-wip@42c71885fff82dcd3f1a9ebb0f6a0ff11e611e2a
+        with:
+          limit: 5
+          expiry-days: 30
