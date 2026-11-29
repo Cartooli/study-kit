@@ -3,6 +3,19 @@
   "buildCommand": "npm run build",
   "outputDirectory": "dist",
   "installCommand": "npm ci --ignore-scripts",
+  "redirects": [
+    {
+      "source": "/:path*",
+      "has": [
+        {
+          "type": "host",
+          "value": "study-kit-smoky.vercel.app"
+        }
+      ],
+      "destination": "https://kit.studyspine.org/:path*",
+      "statusCode": 308
+    }
+  ],
   "headers": [
     {
       "source": "/(.*)",
