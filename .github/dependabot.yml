@@ -1,0 +1,43 @@
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+    groups:
+      npm:
+        patterns:
+          - "*"
+    ignore:
+      - dependency-name: preact
+        update-types: ["version-update:semver-major"]
+      - dependency-name: vite
+        update-types: ["version-update:semver-major"]
+      - dependency-name: typescript
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "@types/node"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: compromise
+        update-types: ["version-update:semver-major"]
+      - dependency-name: pdfjs-dist
+        update-types: ["version-update:semver-major"]
+      - dependency-name: idb
+        update-types: ["version-update:semver-major"]
+      - dependency-name: fflate
+        update-types: ["version-update:semver-major"]
+      - dependency-name: ts-fsrs
+        update-types: ["version-update:semver-major"]
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    groups:
+      github-actions:
+        patterns:
+          - "*"
+    ignore:
+      - dependency-name: actions/checkout
+        update-types: ["version-update:semver-major"]
+      - dependency-name: actions/setup-node
+        update-types: ["version-update:semver-major"]
