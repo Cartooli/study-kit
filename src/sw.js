@@ -21,6 +21,10 @@ self.addEventListener('message', e => {
   if (e.data === 'skip-waiting') self.skipWaiting();
 });
 
+// Hash-router shell: only these paths may fall back to index.html on navigate.
+// Unknown paths (and /404.html) must not be rewritten to the app shell.
+const NAV_OK = new Set(['/', '/index.html']);
+
 // Cache-first for same-origin GET. Nothing cross-origin is ever requested or cached.
 self.addEventListener('fetch', e => {
   const req = e.request;
@@ -28,6 +32,14 @@ self.addEventListener('fetch', e => {
   if (req.method !== 'GET' || url.origin !== self.location.origin) return;
   e.respondWith(
     // ignoreVary: module scripts send Origin, and servers often answer with "Vary: Origin".
-    caches.open(CACHE).then(async c => (await c.match(req, { ignoreSearch: true, ignoreVary: true })) ?? (req.mode === 'navigate' ? await c.match('/index.html') : undefined) ?? fetch(req)),
+    caches.open(CACHE).then(async c => {
+      const hit = await c.match(req, { ignoreSearch: true, ignoreVary: true });
+      if (hit) return hit;
+      if (req.mode === 'navigate' && NAV_OK.has(url.pathname)) {
+        const shell = await c.match('/index.html');
+        if (shell) return shell;
+      }
+      return fetch(req);
+    }),
   );
 });
