@@ -5,6 +5,17 @@
   "installCommand": "npm ci --ignore-scripts",
   "redirects": [
     {
+      "source": "/",
+      "has": [
+        {
+          "type": "host",
+          "value": "study-kit-smoky.vercel.app"
+        }
+      ],
+      "destination": "https://kit.studyspine.org/",
+      "statusCode": 308
+    },
+    {
       "source": "/:path*",
       "has": [
         {
