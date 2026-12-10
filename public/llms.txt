@@ -1,0 +1,12 @@
+# Study Kit
+
+> Free offline study-prep tool that turns your own lesson plans, handouts, notes, essays, or PDFs into flashcards, quizzes, and practice tests using deterministic rules (not AI).
+
+Study Kit is a browser Progressive Web App at kit.studyspine.org. You load your own material (text, Markdown, DOCX, PPTX, or PDF) or paste text; everything runs locally with no accounts, no analytics, and no uploads. After the first visit it works offline. The same codebase also ships a single-file edition from GitHub Releases. Licensed under PolyForm Noncommercial 1.0.0 for personal and educational use; commercial use needs a separate license from MLN Learning LLC.
+
+## Pages
+
+- [Home](https://kit.studyspine.org/): The Study Kit app. Hash routes cover making a study set (`#/new`), reviewing due cards (`#/review`), settings (`#/settings`), and per-deck study views. Files and progress stay on the device.
+- [Third-party notices](https://kit.studyspine.org/third-party-notices.txt): License notices for bundled third-party packages in the hosted build.
+- [Sitemap](https://kit.studyspine.org/sitemap.xml): Sitemap listing the public app URL.
+- [robots.txt](https://kit.studyspine.org/robots.txt): Crawler rules for this host.
