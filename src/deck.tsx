@@ -4,6 +4,7 @@ import type { GenResult } from './engine/generate.ts';
 import { cardFaces, deckDelimited } from './io.ts';
 import { QuizView, SourceLine, TestView } from './questions.tsx';
 import { ReviewView } from './review.tsx';
+import { SAMPLE_NAME } from './sample.ts';
 import * as store from './store.ts';
 import { ITEM_TYPES, type Deck, type Item, type Payload, type Source } from './types.ts';
 import { download, safeName, TYPE_NAMES } from './util.ts';
@@ -22,6 +23,9 @@ export function DeckView({ id, tab, q }: { id: string; tab: string; q: URLSearch
   return (
     <div>
       <h1>{deck.title}</h1>
+      {data.sources[0]?.fileName === SAMPLE_NAME && (
+        <p class="muted sample-note">Made from a short sample reading on the water cycle. <a href="#/new">Make one from your own notes</a></p>
+      )}
       <nav class="tabs" aria-label="Study set">
         {TABS.map(([t, label]) => <a key={t} href={`#/deck/${id}/${t}`} aria-current={tab === t ? 'page' : undefined}>{label}</a>)}
       </nav>
@@ -185,17 +189,21 @@ function FlipView({ data }: { data: Data }) {
   const [front, answer] = cardFaces(item)!;
   return (
     <div class="stack">
-      <p class="muted">Card {k + 1} of {cards.length} · Space to flip · arrow keys to move</p>
+      <div class="flip-meta">
+        <span>Card {k + 1} of {cards.length}</span>
+        <span class="hint">Space to flip · arrow keys to move</span>
+      </div>
+      <progress class="meter" max={cards.length} value={k + 1} aria-hidden="true" />
       <button class={`card flip${back ? ' back' : ''}`} onClick={() => setBack(!back)} aria-live="polite" aria-label={back ? `Answer: ${answer}` : `Question: ${front}. Activate to flip.`}>
         <span class="eyebrow" aria-hidden="true">{back ? 'Answer' : 'Tap to flip'}</span>
         {item.payload.t === 'cloze' && item.payload.context && !back && <span class="muted">{item.payload.context}</span>}
         <span class={back ? 'face back' : 'face'}>{back ? answer : front}</span>
       </button>
-      {back && <SourceLine item={item} deckId={data.deck.id} />}
-      <div class="row">
+      <div class="row flip-nav">
         <button disabled={!k} onClick={() => { setK(k - 1); setBack(false); }}>Previous</button>
         <button class="primary" disabled={k >= cards.length - 1} onClick={() => { setK(k + 1); setBack(false); }}>Next</button>
       </div>
+      {back && <SourceLine item={item} deckId={data.deck.id} />}
     </div>
   );
 }
