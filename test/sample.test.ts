@@ -18,5 +18,4 @@ test('sample reading makes a full study set, including the card the home page sh
   );
   // Heading cards read as a question and answer, so the sample's headings are written to make sense as a card front.
   for (const f of flash) assert.ok(f.front.length <= 40, `long front: ${f.front}`);
-  console.log(JSON.stringify(shown.map(i => [i.type, i.payload])));
 });
