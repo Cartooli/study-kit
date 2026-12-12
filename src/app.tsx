@@ -160,7 +160,7 @@ function Home() {
             <div class="minicard">
               <span class="face">Condensation</span>
               <span class="rule" aria-hidden="true" />
-              <span class="face back">the change from water vapor back into tiny liquid droplets</span>
+              <span class="face back">The change from water vapor back into tiny liquid droplets</span>
             </div>
           </figure>
         </section>
