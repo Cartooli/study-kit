@@ -2,7 +2,7 @@ import { createContext } from 'preact';
 import { useContext, useEffect, useState } from 'preact/hooks';
 import { DeckView } from './deck.tsx';
 import { dailyIcs, IMPORT_MAX_BYTES } from './io.ts';
-import { LoadView } from './load.tsx';
+import { LoadView, makeSampleSet } from './load.tsx';
 import { ReviewView } from './review.tsx';
 import * as store from './store.ts';
 import type { Deck, Source } from './types.ts';
@@ -61,7 +61,7 @@ export function App({ initial }: { initial: store.Settings }) {
     <SettingsCtx.Provider value={{ settings, set }}>
       <a class="skip" href="#main" onClick={e => (e.preventDefault(), document.getElementById('main')?.focus())}>Skip to content</a>
       <header class="top">
-        <a class="brand" href="#/">Study Kit</a>
+        <a class="brand" href="#/"><Mark />Study Kit</a>
         <nav aria-label="Main">
           <a class="btn" href="#/" aria-current={here('')}>Home</a>
           <a class="btn" href="#/new" aria-current={here('new')}>New</a>
@@ -81,8 +81,8 @@ export function App({ initial }: { initial: store.Settings }) {
           <button onClick={() => shell.applyUpdate()}>Reload now</button>
         </div>
       )}
-      <main id="main" tabIndex={-1}>{view}</main>
-      <footer>
+      <main id="main" tabIndex={-1} class={p0 ? undefined : 'wide'}>{view}</main>
+      <footer class={p0 ? undefined : 'wide'}>
         <p>Study Kit {VERSION}{SINGLE ? ' (offline file)' : ''} · Free · Built by rules, not AI · Your files never leave this device.</p>
         <p>
           © 2026 MLN Learning LLC ·{' '}
@@ -117,44 +117,103 @@ function Home() {
     setIosTip(false);
     try { localStorage.setItem('studykit:iosTip', '1'); } catch { /* storage blocked */ }
   };
+  const [sampleBusy, setSampleBusy] = useState(false);
+  const [sampleError, setSampleError] = useState('');
+  const trySample = async () => {
+    setSampleBusy(true);
+    setSampleError('');
+    try {
+      go(`deck/${await makeSampleSet()}/flip`);
+    } catch (e) {
+      setSampleError((e as Error).message);
+      setSampleBusy(false);
+    }
+  };
+  const tip = iosTip && (
+    <div class="card row">
+      <span>To use Study Kit offline on this iPhone or iPad, tap Share, then <strong>Add to Home Screen</strong>.</span>
+      <button onClick={dismissTip}>Got it</button>
+    </div>
+  );
+  const install = shell.installEvent && <button class="link" onClick={() => shell.installEvent?.prompt()}>Install app</button>;
+
+  if (decks === null) return <p class="muted">Loading…</p>;
+
+  if (!decks.length)
+    return (
+      <div class="home">
+        <section class="hero">
+          <div class="hero-copy">
+            <h1 class="display">Turn your notes into flashcards and quizzes.</h1>
+            <p class="lede">Open a handout, notes, an essay or a PDF. Study Kit makes flashcards, quizzes and a printable practice test from it. No account, and your file never leaves this device.</p>
+            <div class="row">
+              <a class="btn primary lg" href="#/new">Make a study set</a>
+              <button class="lg" disabled={sampleBusy} onClick={trySample}>{sampleBusy ? 'Making the sample…' : 'Try a sample'}</button>
+            </div>
+            {sampleError && <p class="error" role="alert">{sampleError}</p>}
+            <p class="fine">Free · Works offline · Built by rules, not AI{install && <> · {install}</>}</p>
+          </div>
+          <figure class="example" aria-label="Example: a sentence from a reading becomes a flashcard">
+            <figcaption class="eyebrow">From the sample reading</figcaption>
+            <blockquote class="from"><mark>Condensation</mark> is the change from water vapor back into tiny liquid droplets.</blockquote>
+            <p class="eyebrow">Becomes a flashcard</p>
+            <div class="minicard">
+              <span class="face">Condensation</span>
+              <span class="rule" aria-hidden="true" />
+              <span class="face back">The change from water vapor back into tiny liquid droplets</span>
+            </div>
+          </figure>
+        </section>
+        {tip}
+        <ol class="steps" role="list">
+          <li><span class="n" aria-hidden="true">01</span><div><h2>Open your material</h2><p>A PDF, Word or PowerPoint file, plain text, or notes you paste in.</p></div></li>
+          <li><span class="n" aria-hidden="true">02</span><div><h2>Check the cards</h2><p>Every card comes from your own sentences. Edit or delete any before you study.</p></div></li>
+          <li><span class="n" aria-hidden="true">03</span><div><h2>Review when cards are due</h2><p>Cards come back just before you're likely to forget them, a few at a time.</p></div></li>
+        </ol>
+      </div>
+    );
+
   return (
     <div class="stack">
-      <h1>Study Kit</h1>
-      <p>Turn a handout, notes, an essay or a PDF into flashcards, quizzes and practice tests. Everything stays on this device.</p>
-      <div class="row">
+      <div class="home-head">
+        <h1>Your study sets</h1>
         <a class="btn primary" href="#/new">Make a study set</a>
-        {shell.installEvent && <button onClick={() => shell.installEvent?.prompt()}>Install app</button>}
       </div>
-      {iosTip && (
-        <div class="card row">
-          <span>To use Study Kit offline on this iPhone or iPad, tap Share, then <strong>Add to Home Screen</strong>.</span>
-          <button onClick={dismissTip}>Got it</button>
-        </div>
-      )}
-      <div class="card row">
-        <span class="big" aria-hidden="true">{dueTotal}</span>
-        <span>{dueTotal === 1 ? 'card' : 'cards'} due today</span>
-        {dueTotal > 0 && <a class="btn primary" href="#/review">Review now</a>}
+      {tip}
+      <div class="card row due">
+        {dueTotal > 0 ? (
+          <>
+            <span class="big" aria-hidden="true">{dueTotal}</span>
+            <span>{dueTotal === 1 ? 'card' : 'cards'} due today</span>
+            <a class="btn primary" href="#/review">Review now</a>
+          </>
+        ) : <span class="muted">No cards due today. Open any set below to flip or quiz.</span>}
       </div>
-      <h2>Your study sets</h2>
-      {decks === null ? <p class="muted">Loading…</p> : !decks.length ? (
-        <p class="muted">No study sets yet. Make one from a file or pasted text.</p>
-      ) : (
-        <ul class="cards plain" role="list">
-          {decks.map(({ deck, source, due }) => (
-            <li class="card" key={deck.id}>
-              <a href={`#/deck/${deck.id}/check`}><strong>{deck.title}</strong></a>
-              <p class="muted">
-                {source ? `${TYPE_LABEL[source.docType]} · ${source.stats.words.toLocaleString()} words · ` : ''}
-                {deck.itemIds.length} items · {due} due
-              </p>
-            </li>
-          ))}
-        </ul>
-      )}
+      <ul class="cards plain" role="list">
+        {decks.map(({ deck, source, due }) => (
+          <li class="card" key={deck.id}>
+            <a href={`#/deck/${deck.id}/check`}><strong>{deck.title}</strong></a>
+            <p class="muted">
+              {source ? `${TYPE_LABEL[source.docType]} · ${source.stats.words.toLocaleString()} words · ` : ''}
+              {deck.itemIds.length} items · {due} due
+            </p>
+          </li>
+        ))}
+      </ul>
+      {install && <p class="fine">{install}</p>}
     </div>
   );
 }
+
+const Mark = () => (
+  <svg class="mark" viewBox="0 0 512 512" width="28" height="28" aria-hidden="true">
+    <rect width="512" height="512" rx="96" fill="#2563eb" />
+    <rect x="132" y="150" width="248" height="168" rx="20" fill="#93c5fd" />
+    <rect x="112" y="194" width="288" height="184" rx="22" fill="#fff" />
+    <rect x="152" y="246" width="208" height="20" rx="10" fill="#2563eb" />
+    <rect x="152" y="294" width="140" height="20" rx="10" fill="#93c5fd" />
+  </svg>
+);
 
 export const TYPE_LABEL: Record<Source['docType'], string> = { lesson: 'Lesson plan', reading: 'Reading', essay: 'Essay', notes: 'Notes', homework: 'Homework / worksheet', math: 'Math-heavy' };
 

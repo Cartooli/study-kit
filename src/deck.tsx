@@ -84,7 +84,7 @@ function CheckView({ data, reload }: { data: Data; reload: () => void }) {
       {src && <p class="muted">{TYPE_LABEL[src.docType]} · {src.stats.words.toLocaleString()} words · {items.filter(i => i.status !== 'hidden').length} items. Every item is made from your text, so check them before you study.</p>}
       {notes?.notices.map(n => <p class="banner" key={n}>{n}</p>)}
       <div class="row">
-        <a class="btn primary" href={`#/deck/${deck.id}/flip`}>Looks good — start studying</a>
+        <a class="btn primary" href={`#/deck/${deck.id}/flip`}>Start studying</a>
         <button disabled={busy} onClick={regenerate}>{busy ? 'Making…' : 'Make a new version'}</button>
         <button class="danger" onClick={del}>Delete set</button>
       </div>
@@ -187,8 +187,9 @@ function FlipView({ data }: { data: Data }) {
     <div class="stack">
       <p class="muted">Card {k + 1} of {cards.length} · Space to flip · arrow keys to move</p>
       <button class={`card flip${back ? ' back' : ''}`} onClick={() => setBack(!back)} aria-live="polite" aria-label={back ? `Answer: ${answer}` : `Question: ${front}. Activate to flip.`}>
+        <span class="eyebrow" aria-hidden="true">{back ? 'Answer' : 'Tap to flip'}</span>
         {item.payload.t === 'cloze' && item.payload.context && !back && <span class="muted">{item.payload.context}</span>}
-        <span>{back ? answer : front}</span>
+        <span class={back ? 'face back' : 'face'}>{back ? answer : front}</span>
       </button>
       {back && <SourceLine item={item} deckId={data.deck.id} />}
       <div class="row">

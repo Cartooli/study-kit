@@ -5,9 +5,10 @@ import type { Extracted } from './engine/extract.ts';
 import * as store from './store.ts';
 import { ITEM_TYPES, type Deck, type DocType, type GenSettings, type ItemType, type Source } from './types.ts';
 import { TYPE_NAMES } from './util.ts';
+import { SAMPLE_NAME, SAMPLE_TEXT, SAMPLE_TITLE } from './sample.ts';
 import { runWorker } from './worker-client.ts';
 
-type Loaded = Extracted & { docType: DocType; words: number; name: string; mime: string; size: number };
+export type Loaded = Extracted & { docType: DocType; words: number; name: string; mime: string; size: number };
 const ACCEPT = '.txt,.md,.markdown,.docx,.pptx,.pdf,.png,.jpg,.jpeg,text/plain,text/markdown,application/pdf';
 const MAX_BYTES = 20 * 1024 * 1024;
 
@@ -57,22 +58,8 @@ export function LoadView() {
 
   const make = async () => {
     if (!loaded) return;
-    const sourceId = store.uid();
-    const settings: GenSettings = { types, count, difficulty };
-    const seed = 1;
-    const res = await run('Making your study set…', runWorker<GenResult>({ op: 'generate', blocks: loaded.blocks, settings, seed, sourceId, idPrefix: sourceId.slice(0, 8) + '-' }));
-    if (!res) return;
-    const now = Date.now();
-    const items = res.items.map(i => ({ ...i, createdAt: now }));
-    const source: Source = {
-      id: sourceId, title, fileName: loaded.name, mime: loaded.mime, sizeBytes: loaded.size,
-      textHash: await store.sha256(loaded.blocks.map(b => b.text).join('\n')), docType: res.docType, blocks: loaded.blocks,
-      stats: { ...res.stats, pages: loaded.pages }, createdAt: now, restate: res.restate,
-    };
-    const deck: Deck = { id: store.uid(), title: title || 'Study set', sourceIds: [sourceId], itemIds: items.map(i => i.id), settings: { ...settings, seed }, createdAt: now, updatedAt: now };
-    await store.saveNewDeck(source, items, deck);
-    try { sessionStorage.setItem(`studykit:notes:${deck.id}`, JSON.stringify({ notices: res.notices, skipped: res.skipped })); } catch { /* storage blocked: notes are optional */ }
-    go(`deck/${deck.id}/check`);
+    const deckId = await run('Making your study set…', saveStudySet(loaded, title, { types, count, difficulty }));
+    if (deckId) go(`deck/${deckId}/check`);
   };
 
   const toggle = (t: ItemType) => setTypes(ts => (ts.includes(t) ? ts.filter(x => x !== t) : [...ts, t]));
@@ -150,4 +137,31 @@ export function LoadView() {
       <button class="primary" disabled={!paste.trim()} onClick={openPaste}>Use this text</button>
     </div>
   );
+}
+
+/** Generates items for already-extracted text and saves source, items and deck. Resolves to the new deck id. */
+export function saveStudySet(loaded: Loaded, title: string, settings: GenSettings): { promise: Promise<string>; cancel: () => void } {
+  const sourceId = store.uid();
+  const seed = 1;
+  const job = runWorker<GenResult>({ op: 'generate', blocks: loaded.blocks, settings, seed, sourceId, idPrefix: sourceId.slice(0, 8) + '-' });
+  const promise = job.promise.then(async res => {
+    const now = Date.now();
+    const items = res.items.map(i => ({ ...i, createdAt: now }));
+    const source: Source = {
+      id: sourceId, title, fileName: loaded.name, mime: loaded.mime, sizeBytes: loaded.size,
+      textHash: await store.sha256(loaded.blocks.map(b => b.text).join('\n')), docType: res.docType, blocks: loaded.blocks,
+      stats: { ...res.stats, pages: loaded.pages }, createdAt: now, restate: res.restate,
+    };
+    const deck: Deck = { id: store.uid(), title: title || 'Study set', sourceIds: [sourceId], itemIds: items.map(i => i.id), settings: { ...settings, seed }, createdAt: now, updatedAt: now };
+    await store.saveNewDeck(source, items, deck);
+    try { sessionStorage.setItem(`studykit:notes:${deck.id}`, JSON.stringify({ notices: res.notices, skipped: res.skipped })); } catch { /* storage blocked: notes are optional */ }
+    return deck.id;
+  });
+  return { promise, cancel: job.cancel };
+}
+
+/** Turns the built-in sample reading into a study set, exactly as if it had been pasted. Resolves to the new deck id. */
+export async function makeSampleSet(): Promise<string> {
+  const r = await runWorker<Loaded>({ op: 'extract', name: SAMPLE_NAME, mime: 'text/plain', text: SAMPLE_TEXT }).promise;
+  return saveStudySet({ ...r, name: SAMPLE_NAME, mime: 'text/plain', size: SAMPLE_TEXT.length }, SAMPLE_TITLE, { types: ITEM_TYPES, count: 'auto', difficulty: 'recall' }).promise;
 }
