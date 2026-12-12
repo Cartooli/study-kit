@@ -104,8 +104,9 @@ function Home() {
     (async () => {
       const ds = (await store.all<Deck>('decks')).sort((a, b) => b.updatedAt - a.updatedAt);
       const rows = await Promise.all(ds.map(async deck => ({ deck, source: await store.get<Source>('sources', deck.sourceIds[0]), due: (await store.buildQueue(settings, deck.id)).length })));
+      const due = (await store.buildQueue(settings)).length;
+      setDueTotal(due);
       setDecks(rows);
-      setDueTotal((await store.buildQueue(settings)).length);
     })();
     const ios = /iphone|ipad|ipod/i.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
     const standalone = (navigator as { standalone?: boolean }).standalone || matchMedia('(display-mode: standalone)').matches;
@@ -177,7 +178,7 @@ function Home() {
     <div class="stack">
       <div class="home-head">
         <h1>Your study sets</h1>
-        <a class="btn primary" href="#/new">Make a study set</a>
+        <a class={dueTotal > 0 ? 'btn' : 'btn primary'} href="#/new">Make a study set</a>
       </div>
       {tip}
       <div class="card row due">
@@ -189,7 +190,7 @@ function Home() {
           </>
         ) : <span class="muted">No cards due today. Open any set below to flip or quiz.</span>}
       </div>
-      <ul class="cards plain" role="list">
+      <ul class="cards plain decks" role="list">
         {decks.map(({ deck, source, due }) => (
           <li class="card" key={deck.id}>
             <a href={`#/deck/${deck.id}/check`}><strong>{deck.title}</strong></a>
