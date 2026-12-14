@@ -23,6 +23,9 @@ body {
   margin: 0; background: var(--bg); color: var(--fg);
   font: 1rem/1.55 Inter, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
 }
+#app {
+  min-height: 100dvh; display: flex; flex-direction: column;
+}
 .spaced body { letter-spacing: 0.04em; word-spacing: 0.12em; line-height: 1.9; }
 a { color: var(--primary); }
 :focus-visible { outline: 3px solid var(--primary); outline-offset: 2px; }
@@ -37,8 +40,13 @@ header.top nav { display: flex; gap: 0.125rem; flex-wrap: wrap; }
 header.top nav .btn { border-color: transparent; background: none; color: var(--ink-2); font-weight: 500; padding: 0.5rem 0.8rem; }
 header.top nav .btn:hover { background: var(--soft); color: var(--fg); }
 header.top nav .btn[aria-current='page'] { background: var(--tint); color: var(--primary); border-color: transparent; font-weight: 600; }
-main { max-width: 860px; margin: 0 auto; padding: 1rem; }
-footer { max-width: 860px; margin: 2rem auto; padding: 0 1rem; color: var(--muted); font-size: 0.85rem; }
+main { flex: 1 0 auto; max-width: 860px; width: 100%; margin: 0 auto; padding: 1rem; }
+/* Reserve footer block so late main content (home IndexedDB load) does not shove the footer. */
+footer {
+  flex: none; max-width: 860px; width: 100%; margin: 2rem auto 0; padding: 0 1rem 1.5rem;
+  color: var(--muted); font-size: 0.85rem; line-height: 1.45; min-height: 5.25rem;
+}
+footer p { margin: 0.35rem 0; min-height: 1.3em; }
 main.wide, footer.wide { max-width: 1080px; padding-left: clamp(1rem, 3vw, 1.5rem); padding-right: clamp(1rem, 3vw, 1.5rem); }
 
 h1 { font-size: 1.6rem; margin: 0.5rem 0 1rem; }
@@ -142,11 +150,14 @@ h1.display { font-size: clamp(2.1rem, 5vw, 3.25rem); line-height: 1.08; letter-s
 .minicard .face { font-size: 1.35rem; font-weight: 700; letter-spacing: -0.01em; }
 .minicard .face.back { font-size: 1.02rem; font-weight: 400; color: var(--ink-2); }
 .minicard .rule { height: 1px; background: var(--line); }
-.steps { list-style: none; padding: 1.75rem 0 0; margin: 0; border-top: 1px solid var(--line); display: grid; gap: 1.25rem 2.5rem; }
+.how { margin-top: 2rem; padding-top: 1.75rem; border-top: 1px solid var(--line); }
+.how > h2 { margin: 0 0 0.35rem; font-size: 1.25rem; }
+.how > .lede { margin: 0 0 1.25rem; font-size: 1rem; max-width: 40rem; }
+.steps { list-style: none; padding: 0; margin: 0; display: grid; gap: 1.25rem 2.5rem; }
 @media (min-width: 760px) { .steps { grid-template-columns: repeat(3, 1fr); } }
 .steps li { display: flex; gap: 0.9rem; }
 .steps .n { font-weight: 700; color: var(--muted); font-variant-numeric: tabular-nums; padding-top: 0.1rem; }
-.steps h2 { font-size: 1.05rem; margin: 0 0 0.25rem; }
+.steps h3 { font-size: 1.05rem; margin: 0 0 0.25rem; }
 .steps p { margin: 0; color: var(--ink-2); font-size: 0.95rem; }
 
 /* Study screens */

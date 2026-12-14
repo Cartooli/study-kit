@@ -138,18 +138,30 @@ function Home() {
   );
   const install = shell.installEvent && <button class="link" onClick={() => shell.installEvent?.prompt()}>Install app</button>;
 
-  if (decks === null) return <p class="muted">Loading…</p>;
+  const howItWorks = (
+    <section class="how" aria-labelledby="how-heading">
+      <h2 id="how-heading">How it works</h2>
+      <p class="lede">Study Kit turns material you open on this device into flashcards, quizzes and a printable practice test. Nothing is uploaded.</p>
+      <ol class="steps" role="list">
+        <li><span class="n" aria-hidden="true">01</span><div><h3>Open your material</h3><p>A PDF, Word or PowerPoint file, plain text, or notes you paste in.</p></div></li>
+        <li><span class="n" aria-hidden="true">02</span><div><h3>Check the cards</h3><p>Every card comes from your own sentences. Edit or delete any before you study.</p></div></li>
+        <li><span class="n" aria-hidden="true">03</span><div><h3>Review when cards are due</h3><p>Cards come back just before you're likely to forget them, a few at a time.</p></div></li>
+      </ol>
+    </section>
+  );
 
-  if (!decks.length)
+  // Empty-home chrome does not need IndexedDB. Render it while decks load so the footer
+  // stays put (CLS). Returning users with saved sets swap to the list once ready.
+  if (decks === null || !decks.length)
     return (
-      <div class="home">
+      <div class="home" aria-busy={decks === null ? 'true' : undefined}>
         <section class="hero">
           <div class="hero-copy">
             <h1 class="display">Turn your notes into flashcards and quizzes.</h1>
             <p class="lede">Open a handout, notes, an essay or a PDF. Study Kit makes flashcards, quizzes and a printable practice test from it. No account, and your file never leaves this device.</p>
             <div class="row">
               <a class="btn primary lg" href="#/new">Make a study set</a>
-              <button class="lg" disabled={sampleBusy} onClick={trySample}>{sampleBusy ? 'Making the sample…' : 'Try a sample'}</button>
+              <button class="lg" disabled={decks === null || sampleBusy} onClick={trySample}>{sampleBusy ? 'Making the sample…' : 'Try a sample'}</button>
             </div>
             {sampleError && <p class="error" role="alert">{sampleError}</p>}
             <p class="fine">Free · Works offline · Built by rules, not AI{install && <> · {install}</>}</p>
@@ -165,12 +177,8 @@ function Home() {
             </div>
           </figure>
         </section>
-        {tip}
-        <ol class="steps" role="list">
-          <li><span class="n" aria-hidden="true">01</span><div><h2>Open your material</h2><p>A PDF, Word or PowerPoint file, plain text, or notes you paste in.</p></div></li>
-          <li><span class="n" aria-hidden="true">02</span><div><h2>Check the cards</h2><p>Every card comes from your own sentences. Edit or delete any before you study.</p></div></li>
-          <li><span class="n" aria-hidden="true">03</span><div><h2>Review when cards are due</h2><p>Cards come back just before you're likely to forget them, a few at a time.</p></div></li>
-        </ol>
+        {decks !== null && tip}
+        {howItWorks}
       </div>
     );
 
@@ -202,6 +210,7 @@ function Home() {
         ))}
       </ul>
       {install && <p class="fine">{install}</p>}
+      {howItWorks}
     </div>
   );
 }
@@ -284,7 +293,7 @@ function SettingsView() {
         <legend>About</legend>
         <p>Study Kit {VERSION}. Free, offline, built by rules, not AI. Nothing you open is uploaded.</p>
         <p>Check for updates at studyspine.org/study-kit.</p>
-        <p>Free for students, families, teachers and schools (PolyForm Noncommercial License 1.0.0). Commercial use needs a license from MLN Learning LLC.{!SINGLE && <> <a href="/third-party-notices.txt">Third-party notices</a>.</>}</p>
+        <p>Free for students, families, teachers and schools. Commercial use needs a license from MLN Learning LLC.{!SINGLE && <> <a href="/third-party-notices.txt">Third-party notices</a>.</>}</p>
         <p>Study Kit is operated by MLN Learning LLC as part of StudySpine. The StudySpine <a href="https://www.studyspine.org/privacy">Privacy Policy</a> and <a href="https://www.studyspine.org/terms">Terms of Service</a> apply. Questions go through the <a href="https://www.studyspine.org/contact">contact form</a>.</p>
       </fieldset>
     </div>

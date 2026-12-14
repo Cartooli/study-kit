@@ -36,10 +36,12 @@ const js = inline(read('dist-single/app/assets', '.js'));
 const css = read('dist-single/app/assets', '.css');
 const worker = inline(read('dist-single/worker', '.js'));
 const sha = (s: string) => `'sha256-${createHash('sha256').update(s).digest('base64')}'`;
+let html = readFileSync('dist-single/app/index.html', 'utf8');
+const ldJson = html.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)?.[1] ?? '';
 
 const csp = [
   "default-src 'none'",
-  `script-src ${sha(js)}`,
+  `script-src ${sha(js)}${ldJson ? ` ${sha(ldJson)}` : ''}`,
   `style-src ${sha(css)}`,
   "img-src data: blob:",
   'worker-src blob:',
@@ -52,7 +54,7 @@ const csp = [
 ].join('; ');
 const icon = `data:image/svg+xml;base64,${readFileSync('public/icons/icon.svg').toString('base64')}`;
 
-let html = readFileSync('dist-single/app/index.html', 'utf8')
+html = html
   .replace(/\s*<script type="module"[^>]*><\/script>/, '')
   .replace(/\s*<link rel="stylesheet"[^>]*>/, '')
   .replace(/\s*<link rel="(manifest|icon|apple-touch-icon)"[^>]*>/g, '')
@@ -74,8 +76,8 @@ file" (in Settings) next time.
 Scanned pages and photos need a scan reader, which this edition does not include.
 Check for updates at studyspine.org/study-kit.
 
-Free for students, families, teachers and schools under the PolyForm Noncommercial
-License 1.0.0 (LICENSE.txt). Commercial use needs a license from MLN Learning LLC.
+Free for students, families, teachers and schools. See LICENSE.txt. Commercial use needs a
+license from MLN Learning LLC.
 `;
 const zip = zipSync({
   'study-kit/study-kit.html': new TextEncoder().encode(html),

@@ -1,7 +1,8 @@
 // One source of truth for the hosted Content-Security-Policy (§14.3).
 export const CSP = [
   "default-src 'self'",
-  "script-src 'self'",
+  // Hash covers the SoftwareApplication JSON-LD block in index.html (inline script).
+  "script-src 'self' 'sha256-MNMIfCbCvp5mAyrqnNVjg1eHFfVTOr2DU0bxLRErtok='",
   "style-src 'self'",
   "img-src 'self' blob: data:",
   "font-src 'self'",
