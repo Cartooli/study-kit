@@ -18,7 +18,7 @@
     "ci": "npm run typecheck && npm test && npm run build && npm run build:single && npm run check"
   },
   "dependencies": {
-    "compromise": "14.21.0",
+    "compromise": "14.22.0",
     "fflate": "0.8.4",
     "idb": "8.0.4",
     "pdfjs-dist": "6.5.438",
@@ -27,7 +27,7 @@
   },
   "devDependencies": {
     "@types/node": "22.20.8",
-    "typescript": "7.0.2",
-    "vite": "8.4.4"
+    "typescript": "7.1.2",
+    "vite": "8.4.5"
   }
 }
